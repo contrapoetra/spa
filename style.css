@@ -1,0 +1,38 @@
+body {
+  font-family: sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: #111;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+}
+
+#app {
+  padding: 2rem;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+/* Animation states */
+.fade-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-out {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.page {
+  min-height: 60vh;
+}
+
