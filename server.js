@@ -1,27 +1,37 @@
 import { serve } from "bun"
 import { join } from "path"
 
-const server = serve({
-  port: 3000,
+function startServer(port) {
+  try {
+    const server = serve({
+      port,
+      async fetch(req) {
+        const url = new URL(req.url)
+        const pathname = url.pathname
 
-  async fetch(req) {
-    const url = new URL(req.url)
-    const pathname = url.pathname
+        const filePath = join(process.cwd(), pathname)
 
-    // Try serving static file
-    const filePath = join(process.cwd(), pathname)
+        try {
+          const file = Bun.file(filePath)
+          if (await file.exists()) {
+            return new Response(file)
+          }
+        } catch {}
 
-    try {
-      const file = Bun.file(filePath)
-      if (await file.exists()) {
-        return new Response(file)
+        return new Response(Bun.file("index.html"))
       }
-    } catch {}
+    })
 
-    // SPA fallback
-    return new Response(Bun.file("index.html"))
+    console.log(`Server running at http://localhost:${server.port}`)
+  } catch (err) {
+    if (err.code === "EADDRINUSE") {
+      console.log(`Port ${port} in use, trying ${port + 1}...`)
+      startServer(port + 1)
+    } else {
+      throw err
+    }
   }
-})
+}
 
-console.log(`Server running at http://localhost:${server.port}`)
+startServer(3000)
 
